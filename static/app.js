@@ -225,7 +225,7 @@
   // SVG Chart Renderers (viewBox 640 x 240, plot area x: 48..616, y: 20..202)
   // -------------------------------------------------------------------------
   function drawGrid(yMaxLabel, yMidLabel) {
-    const x0 = 48, x1 = 616, y0 = 20, y1 = 202;
+    const x0 = 48, x1 = 560, y0 = 20, y1 = 202;
     const yMid = (y0 + y1) / 2;
     return `
       <line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="#1E293B" stroke-width="1"/>
@@ -242,7 +242,7 @@
     const layer = document.getElementById("svg-plot-layer");
     if (!layer) return;
     const p = data.p || 17;
-    const x0 = 48, x1 = 616, y0 = 20, y1 = 202;
+    const x0 = 48, x1 = 560, y0 = 20, y1 = 202;
     const scaleX = (x) => x0 + (x / Math.max(1, p - 1)) * (x1 - x0);
     const scaleY = (y) => y1 - (y / Math.max(1, p - 1)) * (y1 - y0);
 
@@ -280,7 +280,7 @@
   function renderSymmetricXorChart(trace) {
     const layer = document.getElementById("svg-plot-layer");
     if (!layer || !trace || !trace.length) return;
-    const x0 = 48, x1 = 616, y0 = 20, y1 = 202;
+    const x0 = 48, x1 = 560, y0 = 20, y1 = 202;
     const slice = trace.slice(0, 14);
     const groupW = (x1 - x0) / slice.length;
     const barW = Math.max(8, groupW * 0.34);
@@ -303,7 +303,7 @@
   function renderCaesarCrackChart(candidates, bestShift) {
     const layer = document.getElementById("svg-plot-layer");
     if (!layer || !candidates || !candidates.length) return;
-    const x0 = 48, x1 = 616, y0 = 20, y1 = 202;
+    const x0 = 48, x1 = 560, y0 = 20, y1 = 202;
     const maxScore = Math.max(...candidates.map((c) => c.score), 1);
     const barW = (x1 - x0) / candidates.length - 3;
 
@@ -325,7 +325,7 @@
   function renderBruteforceChart(curve, currentLen) {
     const layer = document.getElementById("svg-plot-layer");
     if (!layer || !curve || !curve.length) return;
-    const x0 = 48, x1 = 616, y0 = 20, y1 = 202;
+    const x0 = 48, x1 = 560, y0 = 20, y1 = 202;
     const maxLog = Math.max(...curve.map((c) => Math.log10(Math.max(1, c.combinations))));
     const minLog = Math.min(...curve.map((c) => Math.log10(Math.max(1, c.combinations))));
     const span = Math.max(1, maxLog - minLog);
@@ -351,7 +351,7 @@
   function renderBenchmarkChart(rows) {
     const layer = document.getElementById("svg-plot-layer");
     if (!layer || !rows || !rows.length) return;
-    const x0 = 48, x1 = 616, y0 = 20, y1 = 202;
+    const x0 = 48, x1 = 560, y0 = 20, y1 = 202;
     const maxBytes = Math.max(...rows.map((r) => r.private_key_bytes), 1);
     const barW = 90;
     const gap = (x1 - x0 - rows.length * barW) / (rows.length + 1);
