@@ -85,10 +85,10 @@
       badgeType === "success"
         ? "bg-success-container text-on-success-container"
         : badgeType === "error"
-        ? "bg-error-container text-on-error-container"
-        : badgeType === "warning"
-        ? "bg-warning-container text-on-warning-container"
-        : "bg-primary-container text-on-primary-container";
+          ? "bg-error-container text-on-error-container"
+          : badgeType === "warning"
+            ? "bg-warning-container text-on-warning-container"
+            : "bg-primary-container text-on-primary-container";
 
     const tr = document.createElement("tr");
     tr.className = "border-b border-outline-variant hover:bg-surface-container-low/50";
@@ -405,8 +405,8 @@
       const secBadge = isEcc
         ? `<span class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>${r.security_bits}-bit · Recommended</span>`
         : r.security_bits <= 112
-        ? `<span class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-warning"></span>${r.security_bits}-bit · Legacy</span>`
-        : `<span class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span>${r.security_bits}-bit · Strong</span>`;
+          ? `<span class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-warning"></span>${r.security_bits}-bit · Legacy</span>`
+          : `<span class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span>${r.security_bits}-bit · Strong</span>`;
 
       const tr = document.createElement("tr");
       tr.className = "hover:bg-surface transition-colors duration-state-change";
