@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CryptoBench v1.0 â€” Cryptography &amp; Cryptanalysis Workbench</title>
+  <title>CryptoBench v1.0 — Cryptography &amp; Cryptanalysis Workbench</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -198,7 +198,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
           <div class="flex flex-col">
             <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">Engine: Python 3.11 + OpenSSL Ready</span>
-            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant mt-0.5">libcrypto 3.2.1 Â· FIPS-140</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant mt-0.5">libcrypto 3.2.1 · FIPS-140</span>
           </div>
         </div>
 
@@ -268,7 +268,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
                   <div class="flex items-center justify-between">
                     <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Plaintext / Message Integer</span>
-                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">ASCII Â· 65 = &#39;A&#39;</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">ASCII · 65 = &#39;A&#39;</span>
                   </div>
                   <div class="relative flex items-center">
                     <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-gutter-md">terminal</span>
@@ -281,7 +281,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div id="rsa-params-group" class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
                 <div class="flex items-center justify-between">
                   <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RSA Key Parameters</span>
-                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">n = p Ã— q</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">n = p × q</span>
                 </div>
                 <div class="grid grid-cols-3 gap-gutter-md">
                   <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
@@ -303,7 +303,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div id="ecc-params-group" class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
                 <div class="flex items-center justify-between">
                   <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">ECC Curve Parameters</span>
-                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">yÂ² â‰¡ xÂ³ + ax + b (mod p)</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">y² ≡ x³ + ax + b (mod p)</span>
                 </div>
                 <div class="grid grid-cols-3 gap-gutter-md">
                   <label class="flex flex-col gap-gutter-xs">
@@ -369,7 +369,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <div class="flex items-center gap-gutter-sm">
                   <span id="trace-badge" data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-mono text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">
                     <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
-                    Verified Â· Coprime
+                    Verified · Coprime
                   </span>
                   <!-- COMPONENT: button-icon -->
                   <button id="copy-trace-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Copy computation trace" class="inline-flex items-center justify-center w-8 h-8 bg-surface-container-lowest text-on-surface-variant rounded-sm border border-outline-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
@@ -381,24 +381,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <!-- Monospace Computation Rows -->
               <div id="trace-rows" class="bg-surface border border-outline-variant rounded-sm divide-y divide-outline-variant">
                 <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
-                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">01 Â· RSA Modulus (n = p Ã— q)</span>
-                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">61 Ã— 53 = 3,233 (0x0CA1)</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">01 · RSA Modulus (n = p × q)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">61 × 53 = 3,233 (0x0CA1)</span>
                 </div>
                 <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
-                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">02 Â· Euler Totient Ï†(n)</span>
-                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">(61 - 1) Ã— (53 - 1) = 3,120</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">02 · Euler Totient Ï†(n)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">(61 - 1) × (53 - 1) = 3,120</span>
                 </div>
                 <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
-                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">03 Â· Private Exponent d â‰¡ eâ»Â¹ mod Ï†(n)</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">03 · Private Exponent d ≡ eâ»Â¹ mod Ï†(n)</span>
                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">17â»Â¹ mod 3120 = 2,753</span>
                 </div>
                 <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
-                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">04 Â· Ciphertext Block C â‰¡ Máµ‰ mod n</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">04 · Ciphertext Block C ≡ Máµ‰ mod n</span>
                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary-container tabular-nums">67Â¹â· mod 3233 = 2,094 (0x082E)</span>
                 </div>
                 <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
-                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">05 Â· ECC Point Addition P(3,6) + Q(80,10)</span>
-                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">Î» = 14 Â· R = (24, 2) mod 97</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">05 · ECC Point Addition P(3,6) + Q(80,10)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">Î» = 14 · R = (24, 2) mod 97</span>
                 </div>
               </div>
             </article>
@@ -407,8 +407,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
               <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md gap-gutter-md">
                 <div>
-                  <h2 id="chart-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Elliptic Curve Coordinate Grid Â· E(Fâ‚‰â‚‡)</h2>
-                  <p id="chart-subtitle" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Plotted rational points for yÂ² â‰¡ xÂ³ + 2x + 3 (mod 97)</p>
+                  <h2 id="chart-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Elliptic Curve Coordinate Grid · E(Fâ‚‰â‚‡)</h2>
+                  <p id="chart-subtitle" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Plotted rational points for y² ≡ x³ + 2x + 3 (mod 97)</p>
                 </div>
                 <div class="flex items-center gap-gutter-md shrink-0">
                   <span class="inline-flex items-center gap-gutter-xs">
@@ -504,7 +504,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <td class="px-gutter-lg py-gutter-md">
                       <div class="flex flex-col">
                         <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RSA-2048</span>
-                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">PKCS#1 v2.1 Â· e=65537</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">PKCS#1 v2.1 · e=65537</span>
                       </div>
                     </td>
                     <td class="px-gutter-lg py-gutter-md">
@@ -519,7 +519,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <td class="px-gutter-lg py-gutter-md">
                       <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
-                        112-bit Â· Legacy Warning
+                        112-bit · Legacy Warning
                       </span>
                     </td>
                   </tr>
@@ -527,7 +527,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <td class="px-gutter-lg py-gutter-md">
                       <div class="flex flex-col">
                         <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RSA-4096</span>
-                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">PKCS#1 v2.1 Â· e=65537</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">PKCS#1 v2.1 · e=65537</span>
                       </div>
                     </td>
                     <td class="px-gutter-lg py-gutter-md">
@@ -542,7 +542,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <td class="px-gutter-lg py-gutter-md">
                       <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
-                        128-bit Â· Verified
+                        128-bit · Verified
                       </span>
                     </td>
                   </tr>
@@ -550,7 +550,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <td class="px-gutter-lg py-gutter-md">
                       <div class="flex flex-col">
                         <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">ECC-256 (secp256r1)</span>
-                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">NIST P-256 Â· ECDSA</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">NIST P-256 · ECDSA</span>
                       </div>
                     </td>
                     <td class="px-gutter-lg py-gutter-md">
@@ -565,7 +565,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <td class="px-gutter-lg py-gutter-md">
                       <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
-                        128-bit Â· Optimal
+                        128-bit · Optimal
                       </span>
                     </td>
                   </tr>
@@ -573,7 +573,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <td class="px-gutter-lg py-gutter-md">
                       <div class="flex flex-col">
                         <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Toy RSA-12 (p=61, q=53)</span>
-                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">n = 3,233 Â· Lab Sandbox</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">n = 3,233 · Lab Sandbox</span>
                       </div>
                     </td>
                     <td class="px-gutter-lg py-gutter-md">
@@ -588,7 +588,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                     <td class="px-gutter-lg py-gutter-md">
                       <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-error-container text-on-error-container px-gutter-sm py-gutter-xs rounded-full">
                         <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>
-                        12-bit Â· Cracked
+                        12-bit · Cracked
                       </span>
                     </td>
                   </tr>
