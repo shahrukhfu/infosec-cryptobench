@@ -1,0 +1,608 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoBench v1.0 â€” Cryptography &amp; Cryptanalysis Workbench</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#172554',
+        'on-primary-container': '#93C5FD',
+        'surface': '#0B0F17',
+        'on-surface': '#F1F5F9',
+        'surface-container-lowest': '#111827',
+        'surface-container-low': '#1E293B',
+        'surface-container': '#334155',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#475569',
+        'outline-variant': '#1E293B',
+        'success': '#059669',
+        'on-success': '#1C1C1C',
+        'success-container': '#064E3B',
+        'on-success-container': '#6EE7B7',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#7F1D1D',
+        'on-error-container': '#FCA5A5',
+        'warning': '#D97706',
+        'on-warning': '#0F172A',
+        'warning-container': '#78350F',
+        'on-warning-container': '#FCD34D',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-switch': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes cbSlideDownFade {
+      0% { opacity: 0; transform: translateY(-6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cbSubtleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-2px); }
+      80% { transform: translateX(2px); }
+    }
+    .cb-error-banner {
+      animation: cbSlideDownFade 180ms ease-out, cbSubtleShake 320ms ease-in-out;
+    }
+    @keyframes cbBarGrow {
+      0% { transform: scaleY(0); opacity: 0.2; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes cbPointPop {
+      0% { transform: scale(0.3); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .cb-bar-anim {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation: cbBarGrow 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      transition: opacity 120ms ease, filter 120ms ease;
+    }
+    .cb-bar-anim:hover {
+      opacity: 0.85;
+      filter: brightness(1.15);
+    }
+    .cb-point-anim {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: cbPointPop 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      transition: transform 120ms ease;
+    }
+    .cb-point-anim:hover {
+      transform: scale(1.35);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Vertical Navigation Rail (240px fixed width = w-60) -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-14 px-gutter-lg border-b border-outline-variant flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-7 h-7 rounded-sm bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">enhanced_encryption</span>
+            </span>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface leading-none">CryptoBench</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums leading-none mt-gutter-xs">v1.0</span>
+            </div>
+          </div>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm bg-surface text-on-surface-variant border border-outline-variant px-gutter-xs py-0.5 rounded-xs">LAB</span>
+        </div>
+
+        <!-- Workspace Modules -->
+        <nav aria-label="Workbench Modules" class="p-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant px-gutter-sm py-gutter-xs">WORKBENCH MODULES</span>
+
+          <button type="button" data-module="01" class="nav-module-btn w-full text-left px-gutter-sm py-gutter-sm rounded-sm flex items-start gap-gutter-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums shrink-0">01 //</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-pretty">Symmetric Ciphers (Caesar &amp; XOR)</span>
+          </button>
+
+          <button type="button" data-module="02" aria-current="page" class="nav-module-btn w-full text-left px-gutter-sm py-gutter-sm rounded-sm flex items-start gap-gutter-sm bg-primary-container text-on-primary-container border border-outline-variant transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums shrink-0">02 //</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-pretty">Asymmetric &amp; ECC (RSA &amp; Elliptic Curves)</span>
+          </button>
+
+          <button type="button" data-module="03" class="nav-module-btn w-full text-left px-gutter-sm py-gutter-sm rounded-sm flex items-start gap-gutter-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums shrink-0">03 //</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-pretty">Brute-Force Lab (Search Space &amp; Timing)</span>
+          </button>
+
+          <button type="button" data-module="04" class="nav-module-btn w-full text-left px-gutter-sm py-gutter-sm rounded-sm flex items-start gap-gutter-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums shrink-0">04 //</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-pretty">OpenSSL Benchmark (RSA vs. ECC)</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Sidebar: System Status + Export Lab Report -->
+      <div class="p-gutter-md border-t border-outline-variant flex flex-col gap-gutter-md bg-surface-container-lowest">
+        <div class="bg-surface border border-outline-variant rounded-sm p-gutter-sm flex items-center gap-gutter-sm">
+          <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+          <div class="flex flex-col">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">Engine: Python 3.11 + OpenSSL Ready</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant mt-0.5">libcrypto 3.2.1 Â· FIPS-140</span>
+          </div>
+        </div>
+
+        <!-- COMPONENT: button-with-icon -->
+        <button id="export-report-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-lowest text-on-surface font-label text-label-md px-gutter-md py-gutter-sm rounded-sm border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">download</span>
+          <span data-design-text-token="label-md">Export Lab Report</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- Top Utility Bar -->
+      <header class="h-14 bg-surface-container-lowest border-b border-outline-variant px-gutter-xl flex items-center justify-between gap-gutter-lg shrink-0">
+        <!-- Breadcrumb Title -->
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant shrink-0">Workbench</span>
+          <span class="text-outline">/</span>
+          <h1 id="active-breadcrumb" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">
+            02 // Asymmetric &amp; ECC (RSA &amp; Elliptic Curves)
+          </h1>
+        </div>
+
+        <!-- Mode Toggle + Reset Parameters -->
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <!-- Segmented Mode Toggle -->
+          <div role="group" aria-label="Operation Mode" class="inline-flex items-center bg-surface border border-outline-variant rounded-sm p-0.5">
+            <button type="button" id="mode-encrypt-btn" data-mode="encrypt" aria-pressed="true" class="mode-toggle-btn px-gutter-md py-1 rounded-xs font-label text-label-md bg-surface-container-lowest text-on-surface border border-outline-variant transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Encrypt / Build Mode</span>
+            </button>
+            <button type="button" id="mode-attack-btn" data-mode="attack" aria-pressed="false" class="mode-toggle-btn px-gutter-md py-1 rounded-xs font-label text-label-md text-on-surface-variant border border-transparent hover:text-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Cryptanalysis / Attack Mode</span>
+            </button>
+          </div>
+
+          <!-- COMPONENT: button-secondary -->
+          <button id="reset-params-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-surface-container-lowest text-on-surface font-label text-label-md px-gutter-md py-gutter-sm rounded-sm border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[15px] text-on-surface-variant" aria-hidden="true">restart_alt</span>
+            <span data-design-text-token="label-md">Reset Parameters</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace: Asymmetric Bento Grid -->
+      <main class="flex-1 p-gutter-xl">
+        <div class="grid grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left Column: Inputs & Controls (5 columns) -->
+          <section class="col-span-12 lg:col-span-5 flex flex-col gap-gutter-lg">
+            <!-- COMPONENT: card-action -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-lg">
+              <header class="border-b border-outline-variant pb-gutter-md flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h2 id="input-card-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Inputs &amp; Key Parameters</h2>
+                  <p id="input-card-subtitle" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Configure RSA primes and elliptic curve field</p>
+                </div>
+                <span id="mode-status-pill" data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-mono text-label-sm bg-primary-container text-on-primary-container px-gutter-sm py-gutter-xs rounded-full shrink-0">
+                  BUILD
+                </span>
+              </header>
+
+              <!-- Plaintext / Payload Input -->
+              <div class="flex flex-col gap-gutter-xs">
+                <!-- COMPONENT: input-field-icon -->
+                <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Plaintext / Message Integer</span>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">ASCII Â· 65 = &#39;A&#39;</span>
+                  </div>
+                  <div class="relative flex items-center">
+                    <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-gutter-md">terminal</span>
+                    <input id="plaintext-input" type="text" value="CRYPTO_2026" placeholder="Enter ASCII string or integer M" class="w-full font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-sm pl-section pr-gutter-md py-gutter-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </div>
+                </label>
+              </div>
+
+              <!-- RSA Prime & Exponent Parameters -->
+              <div id="rsa-params-group" class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RSA Key Parameters</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">n = p Ã— q</span>
+                </div>
+                <div class="grid grid-cols-3 gap-gutter-md">
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Prime p</span>
+                    <input id="param-p" type="number" value="61" class="w-full font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-sm px-gutter-md py-gutter-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </label>
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Prime q</span>
+                    <input id="param-q" type="number" value="53" class="w-full font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-sm px-gutter-md py-gutter-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </label>
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Exponent e</span>
+                    <input id="param-e" type="number" value="17" class="w-full font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-sm px-gutter-md py-gutter-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </label>
+                </div>
+              </div>
+
+              <!-- ECC Curve Parameters -->
+              <div id="ecc-params-group" class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">ECC Curve Parameters</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">yÂ² â‰¡ xÂ³ + ax + b (mod p)</span>
+                </div>
+                <div class="grid grid-cols-3 gap-gutter-md">
+                  <label class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Coeff a</span>
+                    <input id="ecc-a" type="number" value="2" class="w-full font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-sm px-gutter-md py-gutter-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </label>
+                  <label class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Coeff b</span>
+                    <input id="ecc-b" type="number" value="2" class="w-full font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-sm px-gutter-md py-gutter-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </label>
+                  <label class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Field Prime p</span>
+                    <input id="ecc-p" type="number" value="17" class="w-full font-mono text-mono-md text-on-surface bg-surface-container-lowest border border-outline-variant rounded-sm px-gutter-md py-gutter-sm tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  </label>
+                </div>
+              </div>
+
+              <!-- Character Set Checkboxes -->
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Character Set &amp; Search Alphabet</span>
+                  <span id="charset-size-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">N = 68 chars</span>
+                </div>
+                <div class="grid grid-cols-3 gap-gutter-sm">
+                  <label class="flex items-center gap-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm cursor-pointer hover:border-outline">
+                    <input id="chk-az" type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">a-z</span>
+                  </label>
+                  <label class="flex items-center gap-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm cursor-pointer hover:border-outline">
+                    <input id="chk-09" type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">0-9</span>
+                  </label>
+                  <label class="flex items-center gap-gutter-sm bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm cursor-pointer hover:border-outline">
+                    <input id="chk-sym" type="checkbox" checked class="rounded-xs border-outline text-primary focus:ring-primary">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">symbols</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Primary Action Footer -->
+              <footer class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-md">
+                <span id="exec-timing-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Last run: 0.18 ms</span>
+                <!-- COMPONENT: button-primary -->
+                <button id="execute-op-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary font-label text-label-md px-gutter-lg py-gutter-sm rounded-sm border border-primary hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+                  <span data-design-text-token="label-md">Execute Operation</span>
+                </button>
+              </footer>
+            </article>
+          </section>
+
+          <!-- Right Column: Live Math & Visual Output (7 columns) -->
+          <section class="col-span-12 lg:col-span-7 flex flex-col gap-gutter-lg">
+
+            <!-- Card 1: Step-by-Step Computation Trace -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md gap-gutter-md">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Step-by-Step Computation Trace</h2>
+                  <p id="trace-subtitle" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">RSA modular arithmetic &amp; ECC scalar point addition</p>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="trace-badge" data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-mono text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                    Verified Â· Coprime
+                  </span>
+                  <!-- COMPONENT: button-icon -->
+                  <button id="copy-trace-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Copy computation trace" class="inline-flex items-center justify-center w-8 h-8 bg-surface-container-lowest text-on-surface-variant rounded-sm border border-outline-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                  </button>
+                </div>
+              </header>
+
+              <!-- Monospace Computation Rows -->
+              <div id="trace-rows" class="bg-surface border border-outline-variant rounded-sm divide-y divide-outline-variant">
+                <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">01 Â· RSA Modulus (n = p Ã— q)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">61 Ã— 53 = 3,233 (0x0CA1)</span>
+                </div>
+                <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">02 Â· Euler Totient Ï†(n)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">(61 - 1) Ã— (53 - 1) = 3,120</span>
+                </div>
+                <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">03 Â· Private Exponent d â‰¡ eâ»Â¹ mod Ï†(n)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">17â»Â¹ mod 3120 = 2,753</span>
+                </div>
+                <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">04 Â· Ciphertext Block C â‰¡ Máµ‰ mod n</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary-container tabular-nums">67Â¹â· mod 3233 = 2,094 (0x082E)</span>
+                </div>
+                <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">05 Â· ECC Point Addition P(3,6) + Q(80,10)</span>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">Î» = 14 Â· R = (24, 2) mod 97</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2: Minimalist 2D Coordinate Grid / Chart Card -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between border-b border-outline-variant pb-gutter-md gap-gutter-md">
+                <div>
+                  <h2 id="chart-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Elliptic Curve Coordinate Grid Â· E(Fâ‚‰â‚‡)</h2>
+                  <p id="chart-subtitle" data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Plotted rational points for yÂ² â‰¡ xÂ³ + 2x + 3 (mod 97)</p>
+                </div>
+                <div class="flex items-center gap-gutter-md shrink-0">
+                  <span class="inline-flex items-center gap-gutter-xs">
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+                    <span id="chart-legend-1" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Curve Points</span>
+                  </span>
+                  <span class="inline-flex items-center gap-gutter-xs">
+                    <span class="w-2.5 h-2.5 rounded-full bg-success" aria-hidden="true"></span>
+                    <span id="chart-legend-2" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Result R</span>
+                  </span>
+                </div>
+              </header>
+
+              <!-- Flat White 2D Coordinate Grid SVG -->
+              <div class="bg-surface-container-lowest border border-outline-variant rounded-sm p-gutter-sm">
+                <svg id="coord-svg" viewBox="0 0 640 240" class="w-full h-56 block" role="img" aria-label="Interactive Cryptographic Visualization">
+                  <g id="svg-plot-layer"></g>
+                </svg>
+                    <circle cx="82" cy="140" r="2.5" fill="#64748B"></circle>
+                    <circle cx="82" cy="80" r="2.5" fill="#64748B"></circle>
+                    <circle cx="110" cy="162" r="2.5" fill="#64748B"></circle>
+                    <circle cx="110" cy="58" r="2.5" fill="#64748B"></circle>
+                    <circle cx="145" cy="126" r="2.5" fill="#64748B"></circle>
+                    <circle cx="145" cy="94" r="2.5" fill="#64748B"></circle>
+                    <circle cx="215" cy="151" r="2.5" fill="#64748B"></circle>
+                    <circle cx="215" cy="69" r="2.5" fill="#64748B"></circle>
+                    <circle cx="264" cy="175" r="2.5" fill="#64748B"></circle>
+                    <circle cx="264" cy="45" r="2.5" fill="#64748B"></circle>
+                    <circle cx="310" cy="133" r="2.5" fill="#64748B"></circle>
+                    <circle cx="310" cy="87" r="2.5" fill="#64748B"></circle>
+                    <circle cx="358" cy="168" r="2.5" fill="#64748B"></circle>
+                    <circle cx="358" cy="52" r="2.5" fill="#64748B"></circle>
+                    <circle cx="422" cy="144" r="2.5" fill="#64748B"></circle>
+                    <circle cx="422" cy="76" r="2.5" fill="#64748B"></circle>
+                    <circle cx="468" cy="119" r="2.5" fill="#64748B"></circle>
+                    <circle cx="468" cy="101" r="2.5" fill="#64748B"></circle>
+                    <circle cx="548" cy="155" r="2.5" fill="#64748B"></circle>
+                    <circle cx="548" cy="65" r="2.5" fill="#64748B"></circle>
+                    <circle cx="590" cy="138" r="2.5" fill="#64748B"></circle>
+                    <circle cx="590" cy="82" r="2.5" fill="#64748B"></circle>
+
+                    <!-- Highlighted Generator P(3,6) -->
+                    <circle cx="65" cy="189" r="4.5" fill="#3B82F6" stroke="#111827" stroke-width="1.5"></circle>
+                    <text x="74" y="185" fill="#F1F5F9" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">P(3,6)</text>
+
+                    <!-- Highlighted Point Q(80,10) -->
+                    <circle cx="504" cy="181" r="4.5" fill="#3B82F6" stroke="#111827" stroke-width="1.5"></circle>
+                    <text x="512" y="177" fill="#F1F5F9" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Q(80,10)</text>
+
+                    <!-- Result Point R(24,2) -->
+                    <circle cx="185" cy="196" r="5" fill="#10B981" stroke="#111827" stroke-width="1.5"></circle>
+                    <text x="194" y="193" fill="#6EE7B7" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">R(24,2)</text>
+                  </g>
+                </svg>
+              </div>
+            </article>
+
+          </section>
+
+          <!-- Bottom Full-Width Row: Key Comparison Table (12 columns) -->
+          <section class="col-span-12">
+            <!-- COMPONENT: table-standard -->
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto bg-surface-container-lowest border border-outline-variant rounded">
+              <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-md">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Key Comparison Matrix · OpenSSL Benchmark</h2>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Asymmetric key footprint, generation latency, and NIST security equivalence</p>
+                </div>
+                <span id="benchmark-backend-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">x86_64 · Single-Thread</span>
+              </div>
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline-variant bg-surface">
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Algorithm</span>
+                    </th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Key Size (Bytes)</span>
+                    </th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Generation Time (ms)</span>
+                    </th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Sign / Verify (ops/s)</span>
+                    </th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-on-surface-variant">
+                      <span data-design-text-token="label-md">Security Level</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-matrix-rows" class="divide-y divide-outline-variant">
+                  <tr class="hover:bg-surface transition-colors duration-state-change">
+                    <td class="px-gutter-lg py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RSA-2048</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">PKCS#1 v2.1 Â· e=65537</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">256 Bytes</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">118.40 ms</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">1,420 / 28,900</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-warning-container text-on-warning-container px-gutter-sm py-gutter-xs rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                        112-bit Â· Legacy Warning
+                      </span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface transition-colors duration-state-change">
+                    <td class="px-gutter-lg py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">RSA-4096</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">PKCS#1 v2.1 Â· e=65537</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">512 Bytes</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">894.15 ms</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">210 / 7,450</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                        128-bit Â· Verified
+                      </span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface transition-colors duration-state-change">
+                    <td class="px-gutter-lg py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">ECC-256 (secp256r1)</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">NIST P-256 Â· ECDSA</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">32 Bytes</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary-container tabular-nums">0.42 ms</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">14,800 / 5,120</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-success-container text-on-success-container px-gutter-sm py-gutter-xs rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                        128-bit Â· Optimal
+                      </span>
+                    </td>
+                  </tr>
+                  <tr id="attack-demo-row" class="hover:bg-surface transition-colors duration-state-change" hidden>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Toy RSA-12 (p=61, q=53)</span>
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">n = 3,233 Â· Lab Sandbox</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">2 Bytes</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">0.04 ms</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">Factorized in 0.14 ms</span>
+                    </td>
+                    <td class="px-gutter-lg py-gutter-md">
+                      <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs font-label text-label-sm bg-error-container text-on-error-container px-gutter-sm py-gutter-xs rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>
+                        12-bit Â· Cracked
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="svg-chart-tooltip" class="hidden pointer-events-none fixed z-50 bg-surface-container-lowest border border-outline-variant rounded-xs px-gutter-sm py-1 font-mono text-mono-sm text-on-surface"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
