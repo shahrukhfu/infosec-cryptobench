@@ -7,6 +7,7 @@ from flask import Flask, jsonify, render_template, request
 from engines.benchmark import run_benchmark
 from engines.bruteforce import estimate_search_space, run_bruteforce_demo
 from engines.ecc_engine import scalar_mult_trace, solve_ecdlp_toy
+from engines.ml_engine import PasswordVulnerabilityModel
 from engines.rsa_engine import (
     factor_rsa_modulus,
     generate_rsa_keys,
@@ -26,6 +27,7 @@ from engines.symmetric import (
 )
 
 app = Flask(__name__)
+ml_model = PasswordVulnerabilityModel()
 
 
 def _json_error(message: str, status: int = 400):
@@ -190,8 +192,16 @@ def api_bruteforce_estimate():
     data = request.get_json(silent=True) or {}
     try:
         charset_name = data.get("charset", "lowercase")
-        length = int(data.get("length", 6))
-        return jsonify(estimate_search_space(charset_name, length))
+        password = data.get("password")
+        if password not in (None, ""):
+            pw_str = str(password)
+            length = int(data.get("length", len(pw_str)))
+            result = estimate_search_space(charset_name, length)
+            result["ml_assessment"] = ml_model.predict(pw_str)
+        else:
+            length = int(data.get("length", 6))
+            result = estimate_search_space(charset_name, length)
+        return jsonify(result)
     except (ValueError, TypeError) as exc:
         return _json_error(str(exc))
 
@@ -202,7 +212,19 @@ def api_bruteforce_run():
     try:
         target = str(data.get("target", ""))
         charset_name = data.get("charset", "lowercase")
-        return jsonify(run_bruteforce_demo(target, charset_name))
+        result = run_bruteforce_demo(target, charset_name)
+        result["ml_assessment"] = ml_model.predict(target)
+        return jsonify(result)
+    except (ValueError, TypeError) as exc:
+        return _json_error(str(exc))
+
+
+@app.route("/api/ml/password-audit", methods=["POST"])
+def api_ml_password_audit():
+    data = request.get_json(silent=True) or {}
+    try:
+        password = str(data.get("password", ""))
+        return jsonify(ml_model.predict(password))
     except (ValueError, TypeError) as exc:
         return _json_error(str(exc))
 

@@ -189,6 +189,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums shrink-0">04 //</span>
             <span data-design-text-token="label-md" class="font-label text-label-md text-pretty">OpenSSL Benchmark (RSA vs. ECC)</span>
           </button>
+
+          <button type="button" data-module="05" class="nav-module-btn w-full text-left px-gutter-sm py-gutter-sm rounded-sm flex items-start gap-gutter-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums shrink-0">05 //</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-pretty">ML Password Audit (Strong / Weak)</span>
+          </button>
         </nav>
       </div>
 
@@ -267,8 +272,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <!-- COMPONENT: input-field-icon -->
                 <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
                   <div class="flex items-center justify-between">
-                    <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Plaintext / Message Integer</span>
-                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">ASCII · 65 = &#39;A&#39;</span>
+                    <span id="main-input-label" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Plaintext / Message Integer</span>
+                    <span id="main-input-hint" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">ASCII · 65 = &#39;A&#39;</span>
                   </div>
                   <div class="relative flex items-center">
                     <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-gutter-md">terminal</span>
@@ -343,6 +348,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </div>
               </div>
 
+              <!-- ML Quick Test Presets (Tab 05 Only) -->
+              <div id="ml-presets-group" hidden class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Quick Test Passwords</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">Click to classify</span>
+                </div>
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <button type="button" data-password="Password123!" class="ml-preset-btn text-left font-mono text-mono-sm text-on-surface bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm hover:border-primary transition-colors">Password123!</button>
+                  <button type="button" data-password="Summer2026" class="ml-preset-btn text-left font-mono text-mono-sm text-on-surface bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm hover:border-primary transition-colors">Summer2026</button>
+                  <button type="button" data-password="x7K!m2Qp9" class="ml-preset-btn text-left font-mono text-mono-sm text-on-surface bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm hover:border-primary transition-colors">x7K!m2Qp9</button>
+                  <button type="button" data-password="k9#mP2$vL8@qR" class="ml-preset-btn text-left font-mono text-mono-sm text-on-surface bg-surface-container-low border border-outline-variant rounded-sm px-gutter-md py-gutter-sm hover:border-primary transition-colors">k9#mP2$vL8@qR</button>
+                </div>
+              </div>
+
               <!-- Primary Action Footer -->
               <footer class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-md">
                 <span id="exec-timing-label" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">Last run: 0.18 ms</span>
@@ -399,6 +418,54 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
                   <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">05 · ECC Point Addition P(3,6) + Q(80,10)</span>
                   <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">Î» = 14 · R = (24, 2) mod 97</span>
+                </div>
+              </div>
+
+              <!-- ML Vulnerability Assessment (Random Forest) - Tab 03 Only -->
+              <div id="ml-assessment-panel" hidden class="bg-surface border border-outline-variant rounded-sm flex flex-col">
+                <div class="px-gutter-md py-gutter-sm border-b border-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">ML Vulnerability Assessment (Random Forest)</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Structural, leetspeak &amp; template audit vs. brute-force keyspace</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <span id="ml-verdict-badge" class="inline-flex items-center gap-gutter-xs font-mono text-label-sm px-gutter-sm py-0.5 rounded-xs border font-semibold">WEAK / PREDICTABLE</span>
+                    <span id="ml-confidence-label" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">0.0% confidence</span>
+                  </div>
+                </div>
+
+                <!-- 4-Metric Monospace Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant border-b border-outline-variant bg-surface-container-lowest">
+                  <div class="px-gutter-md py-gutter-sm flex flex-col">
+                    <span class="font-label text-label-sm text-on-surface-variant">Shannon Entropy</span>
+                    <span id="ml-metric-entropy" class="font-mono text-mono-md text-on-surface tabular-nums mt-0.5">— bits</span>
+                  </div>
+                  <div class="px-gutter-md py-gutter-sm flex flex-col">
+                    <span class="font-label text-label-sm text-on-surface-variant">Unique Ratio</span>
+                    <span id="ml-metric-unique" class="font-mono text-mono-md text-on-surface tabular-nums mt-0.5">—</span>
+                  </div>
+                  <div class="px-gutter-md py-gutter-sm flex flex-col">
+                    <span class="font-label text-label-sm text-on-surface-variant">Sequential Runs</span>
+                    <span id="ml-metric-seq" class="font-mono text-mono-md text-on-surface tabular-nums mt-0.5">—</span>
+                  </div>
+                  <div class="px-gutter-md py-gutter-sm flex flex-col">
+                    <span class="font-label text-label-sm text-on-surface-variant">Dict / Template</span>
+                    <span id="ml-metric-flag" class="font-mono text-mono-md text-on-surface tabular-nums mt-0.5">—</span>
+                  </div>
+                </div>
+
+                <!-- Keyspace vs ML Contrast Callout -->
+                <div id="ml-contrast-callout" hidden class="px-gutter-md py-gutter-sm border-b border-outline-variant border-l-4 border-l-[#DC2626] bg-[#DC2626]/10">
+                  <p id="ml-contrast-text" class="font-mono text-mono-sm text-on-surface"></p>
+                </div>
+
+                <!-- Diagnostic Reasons -->
+                <div class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-label-sm text-on-surface-variant uppercase tracking-wider">Diagnostic Reasons</span>
+                    <span id="ml-inference-ms" class="font-mono text-label-sm text-on-surface-variant tabular-nums"></span>
+                  </div>
+                  <ul id="ml-diagnostic-reasons" class="flex flex-col gap-1 font-mono text-mono-sm text-on-surface"></ul>
                 </div>
               </div>
             </article>
@@ -603,6 +670,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
   <div id="svg-chart-tooltip" class="hidden pointer-events-none fixed z-50 bg-surface-container-lowest border border-outline-variant rounded-xs px-gutter-sm py-1 font-mono text-mono-sm text-on-surface"></div>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>

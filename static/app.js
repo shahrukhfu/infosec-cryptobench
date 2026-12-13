@@ -46,6 +46,16 @@
       legend1: "RSA-2048 / RSA-4096",
       legend2: "ECC P-256",
     },
+    "05": {
+      title: "05 // ML Password Audit (Strong / Weak)",
+      inputTitle: "ML Password Vulnerability Classifier",
+      inputSub: "Classify any password as WEAK / PREDICTABLE, MODERATE, or STRONG using Random Forest.",
+      traceSub: "Random Forest verdict, class probabilities, Shannon entropy, & structural diagnostics.",
+      chartTitle: "ML Class Probability Distribution",
+      chartSub: "Random Forest confidence (%) across Weak, Moderate, and Strong classes.",
+      legend1: "Class Probability (%)",
+      legend2: "Strong / Safe Class",
+    },
   };
 
   async function apiPost(url, payload) {
@@ -74,8 +84,91 @@
     if (existingBanner) existingBanner.remove();
     const tbody = document.getElementById("trace-rows");
     if (tbody) tbody.innerHTML = "";
+    const mlPanel = document.getElementById("ml-assessment-panel");
+    if (mlPanel) mlPanel.hidden = true;
     const badge = document.getElementById("trace-badge");
     if (badge && badgeText) badge.textContent = badgeText;
+  }
+
+  function renderMlAssessment(ml, spaceInfo) {
+    const panel = document.getElementById("ml-assessment-panel");
+    if (!panel || !ml) return;
+    panel.hidden = false;
+
+    const badge = document.getElementById("ml-verdict-badge");
+    const conf = document.getElementById("ml-confidence-label");
+    const entEl = document.getElementById("ml-metric-entropy");
+    const uniqEl = document.getElementById("ml-metric-unique");
+    const seqEl = document.getElementById("ml-metric-seq");
+    const flagEl = document.getElementById("ml-metric-flag");
+    const contrastBox = document.getElementById("ml-contrast-callout");
+    const contrastText = document.getElementById("ml-contrast-text");
+    const reasonsList = document.getElementById("ml-diagnostic-reasons");
+    const infEl = document.getElementById("ml-inference-ms");
+
+    const badgeStyles = {
+      danger: "inline-flex items-center gap-gutter-xs font-mono text-label-sm px-gutter-sm py-0.5 rounded-xs border font-semibold bg-[#DC2626]/15 text-[#FCA5A5] border-[#DC2626]",
+      warning: "inline-flex items-center gap-gutter-xs font-mono text-label-sm px-gutter-sm py-0.5 rounded-xs border font-semibold bg-[#D97706]/15 text-[#FCD34D] border-[#D97706]",
+      success: "inline-flex items-center gap-gutter-xs font-mono text-label-sm px-gutter-sm py-0.5 rounded-xs border font-semibold bg-[#059669]/15 text-[#6EE7B7] border-[#059669]",
+    };
+    const dotColor = ml.severity === "danger" ? "#DC2626" : ml.severity === "warning" ? "#D97706" : "#059669";
+
+    if (badge) {
+      badge.className = badgeStyles[ml.severity] || badgeStyles.warning;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background-color:${dotColor}"></span>${escapeHtml(ml.label)}`;
+    }
+    if (conf) {
+      conf.textContent = `${Number(ml.confidence).toFixed(1)}% confidence`;
+    }
+
+    const m = ml.metrics || {};
+    if (entEl) entEl.textContent = `${Number(m.shannon_entropy_bits ?? 0).toFixed(1)} bits`;
+    if (uniqEl) uniqEl.textContent = `${Number(m.unique_char_ratio ?? 0).toFixed(2)}`;
+    if (seqEl) seqEl.textContent = `${m.sequential_patterns ?? 0}`;
+    if (flagEl) {
+      const hasDict = Boolean(m.dictionary_match);
+      const hasTpl = Boolean(m.human_template_detected);
+      if (hasDict && hasTpl) {
+        flagEl.textContent = "DICT + TEMPLATE";
+        flagEl.className = "font-mono text-mono-md text-[#FCA5A5] tabular-nums mt-0.5";
+      } else if (hasDict) {
+        flagEl.textContent = "DICT MATCH";
+        flagEl.className = "font-mono text-mono-md text-[#FCA5A5] tabular-nums mt-0.5";
+      } else if (hasTpl) {
+        flagEl.textContent = "TEMPLATE";
+        flagEl.className = "font-mono text-mono-md text-[#FCD34D] tabular-nums mt-0.5";
+      } else {
+        flagEl.textContent = "NONE";
+        flagEl.className = "font-mono text-mono-md text-[#6EE7B7] tabular-nums mt-0.5";
+      }
+    }
+
+    if (contrastBox && contrastText) {
+      const combos = spaceInfo?.exact_combinations ?? 0;
+      const est1e9 = spaceInfo?.estimates?.["1e9"]?.formatted ?? "N/A";
+      const cSize = spaceInfo?.charset_size ?? "?";
+      const len = spaceInfo?.length ?? m.length ?? "?";
+      if (ml.severity === "danger" && combos >= 1e9) {
+        contrastBox.hidden = false;
+        contrastText.textContent = `KEYSPACE PARADOX: Brute-force search space is |Σ|^${len} = ${cSize}^${len} (${combos.toExponential(2)} combos · ~${est1e9} @ 10⁹ g/s), yet Random Forest classifies it as WEAK / PREDICTABLE due to structural patterns.`;
+      } else {
+        contrastBox.hidden = true;
+      }
+    }
+
+    if (infEl) {
+      infEl.textContent = ml.inference_ms !== undefined ? `RF inference: ${ml.inference_ms} ms` : "";
+    }
+
+    if (reasonsList) {
+      reasonsList.innerHTML = "";
+      (ml.diagnostic_reasons || []).forEach((reason) => {
+        const li = document.createElement("li");
+        li.className = "flex items-start gap-gutter-xs";
+        li.innerHTML = `<span class="text-on-surface-variant shrink-0">›</span><span>${escapeHtml(reason)}</span>`;
+        reasonsList.appendChild(li);
+      });
+    }
   }
 
   function addTraceRow(step, detail, metric, badgeText, badgeType) {
@@ -370,6 +463,32 @@
     bindChartTooltips();
   }
 
+  function renderMlAuditChart(ml) {
+    const layer = document.getElementById("svg-plot-layer");
+    if (!layer || !ml || !ml.class_probabilities) return;
+    const x0 = 48, x1 = 560, y0 = 20, y1 = 202;
+    const probs = ml.class_probabilities;
+    const bars = [
+      { key: "WEAK / PREDICTABLE", label: "WEAK", val: Number(probs["WEAK / PREDICTABLE"] ?? 0), color: "#DC2626" },
+      { key: "MODERATE", label: "MODERATE", val: Number(probs["MODERATE"] ?? 0), color: "#D97706" },
+      { key: "STRONG", label: "STRONG", val: Number(probs["STRONG"] ?? 0), color: "#059669" },
+    ];
+    const barW = 96;
+    const gap = (x1 - x0 - bars.length * barW) / (bars.length + 1);
+
+    let svg = drawGrid("100%", "50%");
+    bars.forEach((b, idx) => {
+      const x = x0 + gap + idx * (barW + gap);
+      const barH = Math.max(2, (b.val / 100) * (y1 - y0 - 12));
+      const y = y1 - barH;
+      svg += `<rect class="cb-chart-item cb-bar-anim cursor-pointer" style="animation-delay:${idx * 60}ms" data-tooltip="${b.key}: ${b.val.toFixed(1)}% probability" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${barH.toFixed(1)}" fill="${b.color}" rx="3"/>`;
+      svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" fill="#F1F5F9" font-size="11" font-family="JetBrains Mono">${b.val.toFixed(1)}%</text>`;
+      svg += `<text x="${(x + barW / 2).toFixed(1)}" y="220" text-anchor="middle" fill="#94A3B8" font-size="10" font-family="JetBrains Mono">${b.label}</text>`;
+    });
+    layer.innerHTML = svg;
+    bindChartTooltips();
+  }
+
   function bindChartTooltips() {
     const tooltip = document.getElementById("svg-chart-tooltip");
     if (!tooltip) return;
@@ -495,20 +614,26 @@
       } else if (activeModule === "03") {
         const charset = getSelectedCharsetName();
         if (activeMode === "encrypt") {
-          const est = await apiPost("/api/bruteforce/estimate", { charset, length: Math.max(1, inputVal.length) });
+          const est = await apiPost("/api/bruteforce/estimate", {
+            charset,
+            length: Math.max(1, inputVal.length),
+            password: inputVal,
+          });
           clearTrace("SEARCH SPACE");
           addTraceRow(`CHARSET (${est.charset_name})`, `Size=${est.charset_size}, Length=${est.length}`, `${est.exact_combinations.toLocaleString()} combos`, "EXACT", "info");
           Object.entries(est.estimates).forEach(([rate, info]) => {
             addTraceRow(`RATE ${rate} g/s`, "Estimated crack time", info.formatted, "ESTIMATE", "warning");
           });
+          renderMlAssessment(est.ml_assessment, est);
           renderBruteforceChart(est.growth_curve, est.length);
-          sessionLog.push({ module: "03-BruteForce", mode: "estimate", est });
+          sessionLog.push({ module: "03-BruteForce", mode: "estimate", est, ml_assessment: est.ml_assessment });
         } else {
           const run = await apiPost("/api/bruteforce/run", { target: inputVal, charset });
           clearTrace(run.cracked ? "CRACKED" : "INFEASIBLE");
           addTraceRow("LIVE BRUTE-FORCE", run.status, `${run.attempts.toLocaleString()} attempts / ${run.elapsed_ms} ms`, run.cracked ? "CRACKED" : "CAPPED", run.cracked ? "error" : "success");
+          renderMlAssessment(run.ml_assessment, run.space_info);
           renderBruteforceChart(run.space_info.growth_curve, run.target_length);
-          sessionLog.push({ module: "03-BruteForce", mode: "attack", run });
+          sessionLog.push({ module: "03-BruteForce", mode: "attack", run, ml_assessment: run.ml_assessment });
         }
       } else if (activeModule === "04") {
         const bench = await apiPost("/api/benchmark/run", {});
@@ -519,6 +644,20 @@
         renderBenchmarkChart(bench.rows);
         renderBenchmarkMatrix(bench);
         sessionLog.push({ module: "04-Benchmark", bench });
+      } else if (activeModule === "05") {
+        const ml = await apiPost("/api/ml/password-audit", { password: inputVal });
+        const m = ml.metrics || {};
+        const p = ml.class_probabilities || {};
+        const shortVerdict = ml.severity === "success" ? "STRONG" : ml.severity === "warning" ? "MODERATE" : "WEAK";
+        const badgeType = ml.severity === "danger" ? "error" : ml.severity;
+        clearTrace(ml.label);
+        addTraceRow("ML VERDICT", `Classification: ${ml.label}`, `${ml.confidence.toFixed(1)}% confidence`, shortVerdict, badgeType);
+        addTraceRow("ENTROPY & LENGTH", `Length=${m.length} chars · Unique=${Number(m.unique_char_ratio).toFixed(2)}`, `${Number(m.shannon_entropy_bits).toFixed(1)} bits`, "ENTROPY", "info");
+        addTraceRow("PROBABILITIES", `Weak ${p["WEAK / PREDICTABLE"]}% · Mod ${p["MODERATE"]}% · Strong ${p["STRONG"]}%`, `${ml.inference_ms} ms`, "RF-120", "info");
+        addTraceRow("PATTERN SIGNALS", `Seq=${m.sequential_patterns} · Dict=${m.dictionary_match} · Template=${m.human_template_detected}`, m.dictionary_matches?.length ? `root=${m.dictionary_matches[0]}` : "clean", m.dictionary_match || m.human_template_detected ? "FLAGGED" : "CLEAR", m.dictionary_match || m.human_template_detected ? "warning" : "success");
+        renderMlAssessment(ml, null);
+        renderMlAuditChart(ml);
+        sessionLog.push({ module: "05-MLPasswordAudit", mode: "audit", password_length: inputVal.length, ml_assessment: ml });
       }
 
       const dt = Math.max(0.1, performance.now() - t0).toFixed(2);
@@ -534,10 +673,14 @@
     const eccGroup = document.getElementById("ecc-params-group");
     const chkAz = document.getElementById("chk-az");
     const charsetGroup = chkAz ? chkAz.closest(".pt-gutter-sm") : null;
+    const mlPresets = document.getElementById("ml-presets-group");
 
     if (rsaGroup) rsaGroup.hidden = activeModule !== "02";
     if (eccGroup) eccGroup.hidden = activeModule !== "02";
     if (charsetGroup) charsetGroup.hidden = activeModule !== "03";
+    if (mlPresets) mlPresets.hidden = activeModule !== "05";
+    const mlPanel = document.getElementById("ml-assessment-panel");
+    if (mlPanel && activeModule !== "03" && activeModule !== "05") mlPanel.hidden = true;
   }
 
   function updateModuleUI() {
@@ -548,6 +691,19 @@
     document.getElementById("trace-subtitle").textContent = meta.traceSub;
     document.getElementById("chart-title").textContent = meta.chartTitle;
     document.getElementById("chart-subtitle").textContent = meta.chartSub;
+
+    const inputLabel = document.getElementById("main-input-label");
+    const inputHint = document.getElementById("main-input-hint");
+    const mainInput = document.getElementById("plaintext-input");
+    if (activeModule === "05" || activeModule === "03") {
+      if (inputLabel) inputLabel.textContent = "Password Candidate";
+      if (inputHint) inputHint.textContent = activeModule === "05" ? "Random Forest · 10 features" : "Brute-force + ML Audit";
+      if (mainInput) mainInput.placeholder = "Enter password (e.g., Password123!, Summer2026, k9#mP2$vL8@qR)";
+    } else {
+      if (inputLabel) inputLabel.textContent = "Plaintext / Message Integer";
+      if (inputHint) inputHint.textContent = "ASCII · 65 = 'A'";
+      if (mainInput) mainInput.placeholder = "Enter ASCII string or integer M";
+    }
 
     const l1 = document.getElementById("chart-legend-1");
     const l2 = document.getElementById("chart-legend-2");
@@ -562,15 +718,32 @@
   }
 
   function exportReport() {
+    const mlEntries = sessionLog.filter((entry) => entry.ml_assessment);
     const lines = [
       "# CryptoBench v1.0 — Lab Report",
       `Generated: ${new Date().toISOString()}`,
       `Total Operations Logged: ${sessionLog.length}`,
       "",
+    ];
+    if (mlEntries.length > 0) {
+      lines.push("## ML Password Vulnerability Assessments (Random Forest)");
+      mlEntries.forEach((entry, idx) => {
+        const ml = entry.ml_assessment;
+        const m = ml.metrics || {};
+        lines.push(
+          `### Audit #${idx + 1} (${entry.mode}) — ${ml.label} (${ml.confidence}% confidence)`,
+          `- Shannon Entropy: ${m.shannon_entropy_bits} bits | Unique Ratio: ${m.unique_char_ratio} | Sequential Runs: ${m.sequential_patterns} | Dictionary Match: ${m.dictionary_match} | Human Template: ${m.human_template_detected}`,
+          ...(ml.diagnostic_reasons || []).map((r) => `- ${r}`),
+          ""
+        );
+      });
+    }
+    lines.push(
+      "## Raw Session Telemetry",
       "```json",
       JSON.stringify(sessionLog, null, 2),
-      "```",
-    ];
+      "```"
+    );
     const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -614,6 +787,24 @@
 
   document.getElementById("execute-op-btn")?.addEventListener("click", executeCurrentModule);
 
+  document.getElementById("plaintext-input")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      executeCurrentModule();
+    }
+  });
+
+  document.querySelectorAll(".ml-preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pw = btn.getAttribute("data-password");
+      const inputEl = document.getElementById("plaintext-input");
+      if (inputEl && pw !== null) {
+        inputEl.value = pw;
+        executeCurrentModule();
+      }
+    });
+  });
+
   document.getElementById("reset-params-btn")?.addEventListener("click", () => {
     document.getElementById("plaintext-input").value = "CRYPTO_2026";
     document.getElementById("param-p").value = "61";
@@ -632,7 +823,10 @@
   document.getElementById("export-report-btn")?.addEventListener("click", exportReport);
 
   document.getElementById("copy-trace-btn")?.addEventListener("click", () => {
-    const text = document.getElementById("trace-rows")?.innerText || "";
+    const traceText = document.getElementById("trace-rows")?.innerText || "";
+    const mlPanel = document.getElementById("ml-assessment-panel");
+    const mlText = mlPanel && !mlPanel.hidden ? `\n\n${mlPanel.innerText}` : "";
+    const text = `${traceText}${mlText}`.trim();
     if (navigator.clipboard && text) {
       navigator.clipboard.writeText(text);
     }
