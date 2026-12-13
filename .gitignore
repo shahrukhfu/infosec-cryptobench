@@ -39,6 +39,3 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
-
-# ML Models
-models/*.joblib

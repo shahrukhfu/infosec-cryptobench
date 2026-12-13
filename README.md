@@ -16,7 +16,8 @@ A locally hosted Flask + Vanilla JS + scikit-learn workbench for exploring class
 │   ├── bruteforce.py       # Search-space estimator & timed itertools brute-force
 │   ├── ml_engine.py        # Random Forest password vulnerability & pattern classifier
 │   └── benchmark.py        # RSA-2048/4096 vs. ECC P-256 benchmark (OpenSSL/Python)
-├── models/                 # Auto-generated Random Forest bundle (password_rf.joblib)
+├── models/
+│   └── password_rf.joblib  # Pre-trained Random Forest model bundle (1.27 MB)
 ├── templates/
 │   └── index.html          # Integrated Swiss-grid UI wired to backend APIs
 └── static/
@@ -30,11 +31,12 @@ A locally hosted Flask + Vanilla JS + scikit-learn workbench for exploring class
    python3 -m venv .venv
    .venv/bin/python -m pip install -r requirements.txt
    ```
-2. Start the local server (auto-trains `models/password_rf.joblib` on first startup if missing):
+2. Ensure the trained model file `password_rf.joblib` is inside the `models/` folder (`models/password_rf.joblib`) before running. (It is included in this repository; if removed, `app.py` will automatically regenerate it on startup.)
+3. Start the local server:
    ```bash
    .venv/bin/python app.py
    ```
-3. Open `http://127.0.0.1:5000` in your browser.
+4. Open `http://127.0.0.1:5000` in your browser.
 
 ## Modules
 
